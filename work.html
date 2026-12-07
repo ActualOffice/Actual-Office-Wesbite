@@ -32,6 +32,10 @@
       text-rendering: optimizeLegibility;
     }
 
+    body {
+      cursor: none;
+    }
+
     a {
       color: inherit;
       text-decoration: none;
@@ -216,11 +220,12 @@
 
       .work-mobile {
         display: grid;
-        row-gap: 48px;
+        row-gap: 56px;
         padding: 105px 9% 72px;
       }
 
       .work-pack {
+        position: relative;
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: 100%;
@@ -229,6 +234,7 @@
         overflow-x: auto;
         overscroll-behavior-x: contain;
         scroll-snap-type: x mandatory;
+        scrollbar-width: none;
       }
 
       .work-pack figure {
@@ -241,6 +247,24 @@
         width: 100%;
         height: 100%;
         object-fit: contain;
+      }
+
+      .work-pack-dots {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 10px;
+      }
+
+      .work-pack-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #d6d6d6;
+      }
+
+      .work-pack-dot.is-current {
+        background: #000;
       }
     }
   </style>
@@ -339,13 +363,24 @@
       </div>
       <!-- Pack 09 -->
       <div class="work-set">
-        <figure class="image-b"><img src="work-images/09_1_AO_OH_B.jpg" alt="Oval House, image 1" loading="lazy" decoding="async"></figure>
+        <figure class="image-b"><img src="work-images/09_1_AO_PA_B.jpg" alt="Actual Office selected work, image 1" loading="lazy" decoding="async"></figure>
       </div>
       <div class="work-set">
-        <figure class="image-a"><img src="work-images/09_2_AO_OH_A.jpg" alt="Oval House, image 2" loading="lazy" decoding="async"></figure>
+        <figure class="image-a"><img src="work-images/09_2_AO_PA_A.jpg" alt="Actual Office selected work, image 2" loading="lazy" decoding="async"></figure>
+        <figure class="image-e"><img src="work-images/09_3_AO_PA_E.jpg" alt="Actual Office selected work, image 3" loading="lazy" decoding="async"></figure>
       </div>
       <div class="work-set">
-        <figure class="image-b"><img src="work-images/09_3_AO_OH_B.jpg" alt="Oval House, image 3" loading="lazy" decoding="async"></figure>
+        <figure class="image-b"><img src="work-images/09_4_AO_PA_B.jpg" alt="Actual Office selected work, image 4" loading="lazy" decoding="async"></figure>
+      </div>
+      <!-- Pack 10 -->
+      <div class="work-set">
+        <figure class="image-b"><img src="work-images/10_1_AO_OH_A.jpg" alt="Oval House, image 1" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="work-set">
+        <figure class="image-a"><img src="work-images/10_2_AO_OH_B.jpg" alt="Oval House, image 2" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="work-set">
+        <figure class="image-b"><img src="work-images/10_3_AO_OH_A.jpg" alt="Oval House, image 3" loading="lazy" decoding="async"></figure>
       </div>
     </div>
 
@@ -392,10 +427,16 @@
         <figure><img src="work-images/08_1_AO_CO_B.jpg" alt="Cherry Orchard, image 1" loading="lazy" decoding="async"></figure>
         <figure><img src="work-images/08_2_AO_CO_A.jpg" alt="Cherry Orchard, image 2" loading="lazy" decoding="async"></figure>
       </div>
-      <div class="work-pack" role="group" aria-label="Oval House, pack 9, 3 photos" tabindex="0">
-        <figure><img src="work-images/09_1_AO_OH_B.jpg" alt="Oval House, image 1" loading="lazy" decoding="async"></figure>
-        <figure><img src="work-images/09_2_AO_OH_A.jpg" alt="Oval House, image 2" loading="lazy" decoding="async"></figure>
-        <figure><img src="work-images/09_3_AO_OH_B.jpg" alt="Oval House, image 3" loading="lazy" decoding="async"></figure>
+      <div class="work-pack" role="group" aria-label="Pack 9, 4 photos" tabindex="0">
+        <figure><img src="work-images/09_1_AO_PA_B.jpg" alt="Actual Office selected work, image 1" loading="lazy" decoding="async"></figure>
+        <figure><img src="work-images/09_2_AO_PA_A.jpg" alt="Actual Office selected work, image 2" loading="lazy" decoding="async"></figure>
+        <figure><img src="work-images/09_3_AO_PA_E.jpg" alt="Actual Office selected work, image 3" loading="lazy" decoding="async"></figure>
+        <figure><img src="work-images/09_4_AO_PA_B.jpg" alt="Actual Office selected work, image 4" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="work-pack" role="group" aria-label="Oval House, pack 10, 3 photos" tabindex="0">
+        <figure><img src="work-images/10_1_AO_OH_A.jpg" alt="Oval House, image 1" loading="lazy" decoding="async"></figure>
+        <figure><img src="work-images/10_2_AO_OH_B.jpg" alt="Oval House, image 2" loading="lazy" decoding="async"></figure>
+        <figure><img src="work-images/10_3_AO_OH_A.jpg" alt="Oval House, image 3" loading="lazy" decoding="async"></figure>
       </div>
     </div>
   </main>
@@ -451,6 +492,37 @@
     });
 
     window.addEventListener('pagehide', () => closeNav());
+
+    document.querySelectorAll('.work-pack').forEach((pack) => {
+      const photos = Array.from(pack.querySelectorAll('figure'));
+      if (photos.length < 2) return;
+
+      const indicator = document.createElement('div');
+      indicator.className = 'work-pack-dots';
+      indicator.setAttribute('aria-hidden', 'true');
+      const dots = photos.map(() => {
+        const dot = document.createElement('span');
+        dot.className = 'work-pack-dot';
+        indicator.append(dot);
+        return dot;
+      });
+      pack.after(indicator);
+
+      function updateDots() {
+        const position = pack.scrollLeft + photos[0].offsetLeft;
+        const current = photos.reduce((nearest, photo, index) => {
+          return Math.abs(photo.offsetLeft - position) < Math.abs(photos[nearest].offsetLeft - position)
+            ? index
+            : nearest;
+        }, 0);
+        dots.forEach((dot, index) => dot.classList.toggle('is-current', index === current));
+      }
+
+      pack.addEventListener('scroll', updateDots, { passive: true });
+      window.addEventListener('resize', updateDots);
+      window.addEventListener('pageshow', updateDots);
+      updateDots();
+    });
   </script>
 </body>
 </html>
